@@ -1,1 +1,3 @@
-Welcome to the lidgren-network-gen3 wiki!
+Welcome to the Lidgren Network Library wiki!
+
+[[Basics|Basics]]
