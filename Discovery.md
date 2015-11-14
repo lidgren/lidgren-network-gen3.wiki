@@ -30,7 +30,7 @@ This will send a discovery signal to your subnet; Here's how to receive the sign
                 response.Write("My server name");
      
                 // Send the response to the sender of the request
-                Server.SendDiscoveryResponse(response, inc.SenderEndpoint);
+                Server.SendDiscoveryResponse(response, inc.SenderEndPoint);
                 break;
 
 When the response then reaches the client, you can read the data you wrote on the server:
@@ -42,5 +42,5 @@ When the response then reaches the client, you can read the data you wrote on th
         switch (inc.MessageType)
         {
             case NetIncomingMessageType.DiscoveryResponse: 
-                Console.WriteLine("Found server at " + inc.SenderEndpoint + " name: " + inc.ReadString());
+                Console.WriteLine("Found server at " + inc.SenderEndPoint + " name: " + inc.ReadString());
             break;
