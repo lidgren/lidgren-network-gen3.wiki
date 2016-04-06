@@ -11,7 +11,7 @@ This will send the string "secret" as approval data. On the server you must firs
 
     myConfig.EnableMessageType(NetIncomingMessageType.ConnectionApproval);
 
-... then, in your message loop, receive the appropriate message, read the data (and check other stuff, such as SenderConnection.RemoveEndpoint to block certain IPs.
+... then, in your message loop, receive the appropriate message, read the data (and check other stuff, such as SenderConnection.RemoteEndpoint to block certain IPs.
 
     switch (inc.MessageType)
     {
