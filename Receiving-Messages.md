@@ -22,6 +22,10 @@ If your application is completely event/UI-driven and does not have an applicati
             // process message here
     }   
     
+You can create the Synchronization Context with:
+
+`SynchronizationContext.SetSynchronizationContext(new SynchronizationContext());`
+
 ### EventWaitHandle
 
 If your incoming message processing is run on a separate thread you can use the MessageReceivedEvent property to have your thread block until an incoming message arrives.
