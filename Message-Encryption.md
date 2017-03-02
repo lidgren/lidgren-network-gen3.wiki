@@ -1,6 +1,6 @@
 Messages can be encrypted using the Xtea, or other algorithms. This is done like this:
 
-    INetEncryption algo = new NetXtea("TopSecret");
+    NetEncryption algo = new NetXtea("TopSecret");
     
     NetOutgoingMessage msg = client.CreateMessage();
     msg.Write("Some content");
