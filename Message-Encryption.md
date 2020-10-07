@@ -1,19 +1,23 @@
 Messages can be encrypted using the Xtea, or other algorithms. This is done like this:
 
-    NetEncryption algo = new NetXtea("TopSecret");
-    
-    NetOutgoingMessage msg = client.CreateMessage();
-    msg.Write("Some content");
-    msg.Write(42);
-    msg.Encrypt(algo);
+```csharp
+NetEncryption algo = new NetXtea("TopSecret");
+
+NetOutgoingMessage msg = client.CreateMessage();
+msg.Write("Some content");
+msg.Write(42);
+msg.Encrypt(algo);
+```
 
 Notice that encryption must be done last and that after encryption no more data should be written to the message.
 
 Decrypting the message on arrival is done like this:
 
-    INetEncryption algo = new NetXtea("TopSecret");
-    
-    incomingMessage.Decrypt(algo);
+```csharp
+INetEncryption algo = new NetXtea("TopSecret");
+
+incomingMessage.Decrypt(algo);
+```
 
 The algorithm instance can be reused over the application lifetime, but it is not thread safe; so you'll have to create an instance per thread if you're encrypting/decrypting on more than one thread.
 
