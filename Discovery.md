@@ -6,41 +6,47 @@ Responding to discovery requests is done in the same way regardless of how the r
 
 Here's how to do on the client side; ie. the side which makes a request:
 
-    // Enable DiscoveryResponse messages
-    config.EnableMessageType(NetIncomingMessageType.DiscoveryResponse);
-    
-    // Emit a discovery signal
-    Client.DiscoverLocalPeers(14242);
+```csharp
+// Enable DiscoveryResponse messages
+config.EnableMessageType(NetIncomingMessageType.DiscoveryResponse);
+
+// Emit a discovery signal
+Client.DiscoverLocalPeers(14242);
+```
 
 This will send a discovery signal to your subnet; Here's how to receive the signal on the server side, and send a response back to the client:
 
-    // Enable DiscoveryRequest messages
-    config.EnableMessageType(NetIncomingMessageType.DiscoveryRequest);
-     
-    // Standard message reading loop
-    NetIncomingMessage inc;
-    while ((inc = Server.ReadMessage()) != null)
+```csharp
+// Enable DiscoveryRequest messages
+config.EnableMessageType(NetIncomingMessageType.DiscoveryRequest);
+ 
+// Standard message reading loop
+NetIncomingMessage inc;
+while ((inc = Server.ReadMessage()) != null)
+{
+    switch (inc.MessageType)
     {
-        switch (inc.MessageType)
-        {
-            case NetIncomingMessageType.DiscoveryRequest:
-     
-                // Create a response and write some example data to it
-                NetOutgoingMessage response = Server.CreateMessage();
-                response.Write("My server name");
-     
-                // Send the response to the sender of the request
-                Server.SendDiscoveryResponse(response, inc.SenderEndPoint);
-                break;
+        case NetIncomingMessageType.DiscoveryRequest:
+ 
+            // Create a response and write some example data to it
+            NetOutgoingMessage response = Server.CreateMessage();
+            response.Write("My server name");
+ 
+            // Send the response to the sender of the request
+            Server.SendDiscoveryResponse(response, inc.SenderEndPoint);
+            break;
+```
 
 When the response then reaches the client, you can read the data you wrote on the server:
 
-    // Standard message reading loop
-    NetIncomingMessage inc;
-    while ((inc = Client.ReadMessage()) != null)
+```csharp
+// Standard message reading loop
+NetIncomingMessage inc;
+while ((inc = Client.ReadMessage()) != null)
+{
+    switch (inc.MessageType)
     {
-        switch (inc.MessageType)
-        {
-            case NetIncomingMessageType.DiscoveryResponse: 
-                Console.WriteLine("Found server at " + inc.SenderEndPoint + " name: " + inc.ReadString());
-            break;
+        case NetIncomingMessageType.DiscoveryResponse: 
+            Console.WriteLine("Found server at " + inc.SenderEndPoint + " name: " + inc.ReadString());
+        break;
+```
