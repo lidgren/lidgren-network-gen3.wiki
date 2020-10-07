@@ -8,11 +8,13 @@ The base class for establishing connections, receiving and sending message is th
 
 Here's how to set up a NetServer:
 
-    NetPeerConfiguration config = new NetPeerConfiguration("MyExampleName");
-    config.Port = 14242;
+```csharp
+NetPeerConfiguration config = new NetPeerConfiguration("MyExampleName");
+config.Port = 14242;
 
-    NetServer server = new NetServer(config);
-    server.Start();
+NetServer server = new NetServer(config);
+server.Start();
+```
 
 The code above first creates a configuration. It has lots of properties you can change, but the default values should be pretty good for most applications. The string you provide in the constructor (MyExampleName) is an identifier to distinquish it from other applications using the lidgren library. Just make sure you use the same string in both server and client - or you will be unable to communicate between them.
 
@@ -22,23 +24,25 @@ Thirdly we create our server object and fourth we Start() it. Starting the serve
 
 Early on we spoke about messages; now is the time to start receiving and sending some. Here's a code snippet for receiving messages:
 
-	NetIncomingMessage msg;
-	while ((msg = server.ReadMessage()) != null)
+```csharp
+NetIncomingMessage msg;
+while ((msg = server.ReadMessage()) != null)
+{
+	switch (msg.MessageType)
 	{
-		switch (msg.MessageType)
-		{
-			case NetIncomingMessageType.VerboseDebugMessage:
-			case NetIncomingMessageType.DebugMessage:
-			case NetIncomingMessageType.WarningMessage:
-			case NetIncomingMessageType.ErrorMessage:
-				Console.WriteLine(msg.ReadString());
-				break;
-			default:
-				Console.WriteLine("Unhandled type: " + msg.MessageType);
-				break;
-		}
-		server.Recycle(msg);
+		case NetIncomingMessageType.VerboseDebugMessage:
+		case NetIncomingMessageType.DebugMessage:
+		case NetIncomingMessageType.WarningMessage:
+		case NetIncomingMessageType.ErrorMessage:
+			Console.WriteLine(msg.ReadString());
+			break;
+		default:
+			Console.WriteLine("Unhandled type: " + msg.MessageType);
+			break;
 	}
+	server.Recycle(msg);
+}
+```
 
 So, lets dissect the above code. First we declare a NetIncomingMessage, which is the type of incoming message. Then we read a message and handle it, looping back as long as there are messages to fetch. For each message we find, we switch on something called MessageType - it's a description what the message contains. In this code example we only catch messages of type VerboseDebugMessage, DebugMessage, WarningMessage and ErrorMessage. All those four types are emitted by the library to inform about various events. They all contains a single string, so we use the method ReadString() to extract a copy of that string and print it in the console.
 
@@ -50,11 +54,13 @@ Finally, we recycle the message after we're done with it - this will enable the 
 
 Sending messages are even easier:
 
-	NetOutgoingMessage sendMsg = server.CreateMessage();
-	sendMsg.Write("Hello");
-	sendMsg.Write(42);
-	
-	server.SendMessage(sendMsg, recipient, NetDeliveryMethod.ReliableOrdered);
+```csharp
+NetOutgoingMessage sendMsg = server.CreateMessage();
+sendMsg.Write("Hello");
+sendMsg.Write(42);
+
+server.SendMessage(sendMsg, recipient, NetDeliveryMethod.ReliableOrdered);
+```
 
 The above code first creates a new message, or uses a recycled message, which is why it's not possible to just create a message using new(). It then writes a string ("Hello") and an integer (System.Int32, 4 bytes in size) to the message.
 
@@ -70,7 +76,9 @@ There are five delivery methods available:
 
 Here's how to read and decode the message above:
 
-	NetIncomingMessage incMsg = server.ReadMessage();
-	string str = incMsg.ReadString();
-	int a = incMsg.ReadInt32();
+```csharp
+NetIncomingMessage incMsg = server.ReadMessage();
+string str = incMsg.ReadString();
+int a = incMsg.ReadInt32();
+```
 
