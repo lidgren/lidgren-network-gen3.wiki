@@ -1,4 +1,4 @@
-#Peer/server discovery
+# Peer/server discovery
 
 Peer discovery is the process of clients detecting what servers are available. Discovery requests can be made in two ways; locally as a broadcast, which will send a signal to all peers on your subnet. Secondly you can contact an ip address directly and query it if a server is running.
 
