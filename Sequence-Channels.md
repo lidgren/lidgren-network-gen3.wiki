@@ -7,13 +7,13 @@ Messages sent in a certain sequence channel will be dropped/withheld independent
 An example:
 
 ```
-Lets say 'Health' are sent using the delivery method ReliableSequenced.
+Let's say 'Health' are sent using the delivery method ReliableSequenced.
 This means that if a health message is delayed so that message #7 arrives
 AFTER message #8 has already arrived... #7 will be dropped (since #8 has
 already arrived with fresher information).
 
 This works well, but things is complicated if we also send 'Ammo' as
-ReliableSequenced. Lets say Ammo is sent in message #7 but message #8,
+ReliableSequenced. Let's say Ammo is sent in message #7 but message #8,
 containing 'Health' arrives before it - then #7 will be dropped for the
 same reasons as above.
 
