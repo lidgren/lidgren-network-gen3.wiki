@@ -1,18 +1,35 @@
-Normally when using the library you will create a connection and then start sending messages, but you don't have to. Lidgren can also send unconnected messages. This is how:
+There is an override for `SendMessage()` which takes an integer called `sequenceChannel` - this can be used for certain delivery methods, namely `UnreliableSequenced`, `ReliableSequenced` and `ReliableOrdered`.
 
-```csharp
-NetOutgoingMessage msg = client.CreateMessage();
-msg.Write("Hello stranger!");
+The sequence channel is a number between `0` and `(NetConstants.NetChannelsPerDeliveryMethod - 1)` - currently `31`. The reason for this limitation is to reduce the amount of overhead per message. Note that there are this amount of channels per delivery method, not in total.
 
-IPEndPoint receiver = new IPEndPoint(NetUtility.Resolve("host.somewhere.com"), 1234);
+Messages sent in a certain sequence channel will be dropped/withheld independently of messages sent in a different sequence channel.
 
-client.SendUnconnectedMessage(msg, receiver);
+An example:
+```
+Let's say 'Health' are sent using the delivery method ReliableSequenced.
+This means that if a health message is delayed so that message #7 arrives
+AFTER message #8 has already arrived... #7 will be dropped (since #8 has
+already arrived with fresher information).
+
+This works well, but things is complicated if we also send 'Ammo' as
+ReliableSequenced. Let's say Ammo is sent in message #7 but message #8,
+containing 'Health' arrives before it - then #7 will be dropped for the
+same reasons as above.
+
+This is clearly not what we want; #7 still contains the freshest info we
+have on ammo.
+
+We solve this by using different sequence channels for health and ammo
+messages. Message numbers are individual per sequence channel, so health
+and ammo message cannot clash.
 ```
 
-This will send an unconnected message to host.somewhere.com port 1234. The receiver must be started and have the unconnected data message type enabled, like this:
-
+Code:
 ```csharp
-config.SetMessageTypeEnabled(NetIncomingMessageType.UnconnectedData, true);
-```
+// create a message
+NetOutgoingMessage om = peer.CreateMessage();
+om.Write("Hello internet");
 
-When a message arrives; the sender can be gotten from `msg.SenderEndpoint`.
+// send it as Reliable Sequenced channel number 8
+peer.SendMessage(om, connection, NetDeliveryMethod.ReliableSequenced, 8);
+```
